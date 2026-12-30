@@ -74,6 +74,8 @@ jobs:
       UNREACHABLE_BRANCH: 'unreachable-branch'
       UNREACHABLE_TAG: 'v0.0.0'
       REACHABLE_TAG: 'v1.1.2'
+      PARTIAL_TAG: '1.2'
+      REGEX_TAG: 'v1[.]1[.]2'
 
     steps:
       - uses: actions/checkout@v7
@@ -154,6 +156,52 @@ jobs:
         run: ./test/assert-values-match.sh --name "reachable output" --expected "false" --actual "${{ steps.unreachable-with-error.outputs.reachable }}"
       
       
+      #-----------------------------------------------------------------
+      # TAG ONLY PARTIALLY MATCHES A REACHABLE TAG
+      #-----------------------------------------------------------------
+      - name: '-------------------------------------------------------------------------------------------------------'
+        run: echo ""
+
+      - name: When a tag only partially matches a reachable tag
+        uses: ./
+        if: always()
+        id: partial
+        with:
+          tag: ${{ env.PARTIAL_TAG }}
+          default-branch: 'main'
+          error-if-not-reachable: false
+
+      - name: Then the outcome should be success
+        if: always()
+        run: ./test/assert-values-match.sh --name "step outcome" --expected "success" --actual "${{ steps.partial.outcome }}"
+
+      - name: And the reachable output should be false
+        if: always()
+        run: ./test/assert-values-match.sh --name "reachable output" --expected "false" --actual "${{ steps.partial.outputs.reachable }}"
+
+      #-----------------------------------------------------------------
+      # TAG ONLY MATCHES A REACHABLE TAG AS A REGULAR EXPRESSION
+      #-----------------------------------------------------------------
+      - name: '-------------------------------------------------------------------------------------------------------'
+        run: echo ""
+
+      - name: When a tag only matches a reachable tag as a regular expression
+        uses: ./
+        if: always()
+        id: regex
+        with:
+          tag: ${{ env.REGEX_TAG }}
+          default-branch: 'main'
+          error-if-not-reachable: false
+
+      - name: Then the outcome should be success
+        if: always()
+        run: ./test/assert-values-match.sh --name "step outcome" --expected "success" --actual "${{ steps.regex.outcome }}"
+
+      - name: And the reachable output should be false
+        if: always()
+        run: ./test/assert-values-match.sh --name "reachable output" --expected "false" --actual "${{ steps.regex.outputs.reachable }}"
+
       #-----------------------------------------------------------------
       # REF IS PROVIDED
       #-----------------------------------------------------------------

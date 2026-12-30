@@ -58,7 +58,7 @@ runs:
           echo "::endgroup::"
         fi       
 
-        if printf '%s\n' "${mergedTags[@]}" | grep -q -w $tag ; 
+        if printf '%s\n' "${mergedTags[@]}" | grep -q -F -x -- "$tag" ; 
         then
           echo "The tag appears in the list of reachable tags"
           echo "reachable=true" >> $GITHUB_OUTPUT
